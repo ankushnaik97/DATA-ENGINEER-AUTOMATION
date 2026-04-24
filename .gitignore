@@ -1,0 +1,21 @@
+# Data Engineering Automation Platform
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.env
+*.db
+*.sqlite3
+storage/
+dist/
+build/
+*.egg-info/
+.eggs/
+venv/
+.venv/
+node_modules/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/

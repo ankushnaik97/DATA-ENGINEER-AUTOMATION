@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataAutomation - AI-Powered Data Engineering</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#0f1117;--surface:#1a1d27;--surface2:#242836;--border:#2d3348;--text:#e4e6f0;--text-dim:#8b8fa3;--primary:#6366f1;--primary-hover:#818cf8;--primary-bg:rgba(99,102,241,0.1);--green:#22c55e;--green-bg:rgba(34,197,94,0.1);--red:#ef4444;--red-bg:rgba(239,68,68,0.1);--yellow:#eab308;--blue:#3b82f6;--purple:#a855f7;--purple-bg:rgba(168,85,247,0.12);--radius:12px;--radius-sm:8px}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+        .app{display:flex;min-height:100vh}
+        .sidebar{width:260px;background:var(--surface);border-right:1px solid var(--border);padding:20px 0;position:fixed;height:100vh;overflow-y:auto;z-index:50}
+        .main{margin-left:260px;flex:1;padding:32px;padding-bottom:100px}
+        .logo{padding:0 20px 24px;border-bottom:1px solid var(--border);margin-bottom:16px}
+        .logo h1{font-size:20px;color:var(--primary);letter-spacing:-0.5px}
+        .logo p{font-size:12px;color:var(--text-dim);margin-top:4px}
+        .nav-section{padding:0 12px;margin-bottom:8px}
+        .nav-section-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);padding:8px;margin-bottom:4px}
+        .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);cursor:pointer;color:var(--text-dim);font-size:14px;transition:all .15s}
+        .nav-item:hover{background:var(--surface2);color:var(--text)}
+        .nav-item.active{background:var(--primary-bg);color:var(--primary);font-weight:500}
+        .nav-item.ai-nav{background:var(--purple-bg);color:var(--purple);border:1px solid rgba(168,85,247,0.2)}
+        .nav-item.ai-nav.active{background:rgba(168,85,247,0.2);border-color:var(--purple)}
+        .nav-icon{font-size:18px;width:24px;text-align:center}
+        .nav-badge{margin-left:auto;background:var(--primary);color:white;font-size:11px;padding:2px 7px;border-radius:10px}
+        .nav-badge.ai-badge{background:var(--purple)}
+        .page-header{margin-bottom:28px}
+        .page-header h2{font-size:26px;font-weight:600;letter-spacing:-0.5px}
+        .page-header p{color:var(--text-dim);margin-top:4px;font-size:14px}
+        .hidden{display:none !important}
+        .stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+        .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+        .stat-card .stat-value{font-size:32px;font-weight:700;margin-bottom:4px}
+        .stat-card .stat-label{font-size:13px;color:var(--text-dim)}
+        .tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+        .tool-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:all .2s;position:relative}
+        .tool-card:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:0 4px 20px rgba(99,102,241,0.15)}
+        .tool-card.connected{border-color:var(--green)}
+        .tool-card.ai-card{border-color:rgba(168,85,247,0.3)}
+        .tool-card.ai-card:hover{border-color:var(--purple);box-shadow:0 4px 20px rgba(168,85,247,0.2)}
+        .tool-card-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+        .tool-icon{font-size:32px}
+        .tool-info h4{font-size:15px;font-weight:600}
+        .tool-info .tool-category{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px}
+        .tool-desc{font-size:13px;color:var(--text-dim);line-height:1.5;margin-bottom:12px}
+        .tool-tags{display:flex;flex-wrap:wrap;gap:6px}
+        .tool-tag{font-size:11px;padding:2px 8px;background:var(--surface2);border-radius:4px;color:var(--text-dim)}
+        .tool-status{position:absolute;top:12px;right:12px;width:10px;height:10px;border-radius:50%}
+        .tool-status.connected{background:var(--green);box-shadow:0 0 8px rgba(34,197,94,0.5)}
+        .tool-status.disconnected{background:var(--border)}
+        .category-section{margin-bottom:36px}
+        .category-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+        .category-header h3{font-size:18px;font-weight:600}
+        .category-header .cat-count{color:var(--text-dim);font-size:13px}
+        .connected-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+        .connected-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+        .connected-card-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+        .connected-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:500}
+        .connected-badge.yes{background:var(--green-bg);color:var(--green)}
+        .actions-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+        .action-btn{font-size:11px;padding:4px 10px;background:var(--primary-bg);color:var(--primary);border:1px solid transparent;border-radius:4px;cursor:pointer;font-family:inherit}
+        .action-btn:hover{border-color:var(--primary)}
+        .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:100;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+        .modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);width:600px;max-height:85vh;overflow-y:auto}
+        .modal-header{padding:24px 24px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+        .modal-header h3{font-size:18px;display:flex;align-items:center;gap:10px}
+        .modal-close{background:none;border:none;color:var(--text-dim);font-size:24px;cursor:pointer;padding:4px}
+        .modal-close:hover{color:var(--text)}
+        .modal-body{padding:24px}
+        .modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+        .form-group{margin-bottom:18px}
+        .form-label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+        .form-label .required{color:var(--red)}
+        .form-help{font-size:11px;color:var(--text-dim);margin-top:4px}
+        .form-input,.form-select,.form-textarea{width:100%;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:13px;font-family:inherit}
+        .form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--primary)}
+        .form-textarea{min-height:80px;resize:vertical}
+        .form-select{cursor:pointer}
+        .btn{padding:10px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);transition:all .15s;font-family:inherit}
+        .btn-primary{background:var(--primary);color:white;border-color:var(--primary)}
+        .btn-primary:hover{background:var(--primary-hover)}
+        .btn-danger{background:var(--red);color:white;border-color:var(--red)}
+        .btn-ghost{background:transparent;color:var(--text-dim)}
+        .btn-ghost:hover{color:var(--text);background:var(--surface2)}
+        .btn-ai{background:var(--purple);color:white;border-color:var(--purple)}
+        .btn-ai:hover{background:#9333ea}
+        .btn:disabled{opacity:.5;cursor:not-allowed}
+        .result-panel{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-top:12px;max-height:400px;overflow-y:auto}
+        .result-panel pre{font-size:12px;color:var(--text-dim);white-space:pre-wrap;font-family:'Consolas','Monaco',monospace}
+        .result-panel.success{border-color:var(--green)}
+        .result-panel.error{border-color:var(--red)}
+        .search-bar{position:relative;margin-bottom:24px}
+        .search-bar input{width:100%;padding:12px 16px 12px 44px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px}
+        .search-bar input:focus{outline:none;border-color:var(--primary)}
+        .search-bar .search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-dim);font-size:18px}
+        .toast{position:fixed;bottom:24px;right:24px;padding:14px 20px;border-radius:var(--radius-sm);font-size:13px;z-index:200;animation:slideUp .3s ease}
+        .toast.success{background:var(--green);color:white}
+        .toast.error{background:var(--red);color:white}
+        @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+        .auth-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg);z-index:999;display:flex;align-items:center;justify-content:center}
+        .auth-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:40px;width:420px;max-width:90vw}
+        .auth-card h1{font-size:24px;color:var(--primary);text-align:center;margin-bottom:4px}
+        .auth-card .auth-sub{font-size:13px;color:var(--text-dim);text-align:center;margin-bottom:24px}
+        .auth-card .auth-toggle{text-align:center;margin-top:16px;font-size:13px;color:var(--text-dim)}
+        .auth-card .auth-toggle a{color:var(--primary);cursor:pointer;text-decoration:none}
+        .auth-card .auth-toggle a:hover{text-decoration:underline}
+        .auth-card .auth-error{color:var(--red);font-size:12px;margin-bottom:12px;text-align:center;min-height:16px}
+        .user-badge{display:flex;align-items:center;gap:8px;padding:10px 20px;border-top:1px solid var(--border);margin-top:auto;font-size:12px;color:var(--text-dim);cursor:pointer}
+        .user-badge:hover{color:var(--text)}
+        .ai-panel{position:fixed;bottom:0;right:0;width:420px;height:70vh;background:var(--surface);border:1px solid var(--purple);border-radius:var(--radius) var(--radius) 0 0;box-shadow:0 -8px 40px rgba(168,85,247,0.2);z-index:90;display:flex;flex-direction:column;transition:transform .3s ease}
+        .ai-panel.collapsed{transform:translateY(calc(100% - 50px))}
+        .ai-panel-header{padding:14px 20px;background:linear-gradient(135deg,rgba(168,85,247,0.15),rgba(99,102,241,0.15));border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;cursor:pointer;flex-shrink:0}
+        .ai-panel-header h4{flex:1;font-size:14px;color:var(--purple)}
+        .ai-status{font-size:11px;padding:2px 8px;border-radius:10px}
+        .ai-status.on{background:var(--green-bg);color:var(--green)}
+        .ai-status.off{background:var(--red-bg);color:var(--red)}
+        .ai-toggle-btn{background:none;border:none;color:var(--text-dim);font-size:18px;cursor:pointer}
+        .ai-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+        .ai-msg{padding:12px 16px;border-radius:var(--radius-sm);font-size:13px;line-height:1.6;max-width:90%}
+        .ai-msg.user{background:var(--primary-bg);color:var(--text);align-self:flex-end;border:1px solid rgba(99,102,241,0.2)}
+        .ai-msg.assistant{background:var(--surface2);color:var(--text);align-self:flex-start;border:1px solid var(--border)}
+        .ai-msg.system{background:var(--purple-bg);color:var(--purple);align-self:center;font-size:12px;text-align:center}
+        .ai-msg pre{background:var(--bg);padding:10px;border-radius:6px;margin-top:8px;overflow-x:auto;font-size:12px;font-family:'Consolas',monospace}
+        .ai-msg code{background:var(--bg);padding:2px 5px;border-radius:3px;font-size:12px;font-family:'Consolas',monospace}
+        .ai-input-area{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0}
+        .ai-input-area input{flex:1;padding:10px 14px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:13px;font-family:inherit}
+        .ai-input-area input:focus{outline:none;border-color:var(--purple)}
+        .ai-input-area button{padding:10px 16px;background:var(--purple);color:white;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;font-family:inherit}
+        .ai-input-area button:disabled{opacity:.5;cursor:not-allowed}
+        .ai-quick-actions{padding:8px 16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}
+        .ai-quick-btn{font-size:11px;padding:4px 10px;background:var(--purple-bg);color:var(--purple);border:1px solid transparent;border-radius:4px;cursor:pointer;font-family:inherit}
+        .ai-quick-btn:hover{border-color:var(--purple)}
+        .ai-inline-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;background:var(--purple-bg);color:var(--purple);border:1px solid rgba(168,85,247,0.2);border-radius:var(--radius-sm);cursor:pointer;font-size:12px;font-family:inherit;transition:all .15s}
+        .ai-inline-btn:hover{background:rgba(168,85,247,0.2);border-color:var(--purple)}
+        .spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-radius:50%;border-top-color:#fff;animation:spin .6s linear infinite}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        ::-webkit-scrollbar{width:6px}
+        ::-webkit-scrollbar-track{background:transparent}
+        ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+    </style>
+</head>
+<body>
+<div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+        <h1>⚡ DataAutomation</h1>
+        <div class="auth-sub">AI-Powered Data Engineering Platform</div>
+        <div class="auth-error" id="authError"></div>
+        <div id="loginForm">
+            <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" id="loginEmail" placeholder="you@company.com"></div>
+            <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" id="loginPassword" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+            <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="doLogin()" id="loginBtn">Log In</button>
+            <div class="auth-toggle">Don't have an account? <a onclick="showRegister()">Register</a></div>
+        </div>
+        <div id="registerForm" class="hidden">
+            <div class="form-group"><label class="form-label">Username</label><input class="form-input" id="regUsername" placeholder="username"></div>
+            <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" id="regEmail" placeholder="you@company.com"></div>
+            <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" id="regPassword" placeholder="Min 8 characters" onkeydown="if(event.key==='Enter')doRegister()"></div>
+            <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="doRegister()" id="regBtn">Create Account</button>
+            <div class="auth-toggle">Already have an account? <a onclick="showLogin()">Log In</a></div>
+        </div>
+    </div>
+</div>
+<div class="app" id="mainApp" style="display:none">
+    <div class="sidebar">
+        <div class="logo"><h1>⚡ DataAutomation</h1><p>AI-Powered Data Engineering</p></div>
+        <div class="nav-section">
+            <div class="nav-section-title">Main</div>
+            <div class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">📊</span> Dashboard</div>
+            <div class="nav-item" onclick="showPage('tools')"><span class="nav-icon">🧰</span> All Tools <span class="nav-badge" id="toolCount">0</span></div>
+            <div class="nav-item" onclick="showPage('connected')"><span class="nav-icon">🔗</span> Connected Tools <span class="nav-badge" id="connectedCount">0</span></div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">AI Engine</div>
+            <div class="nav-item ai-nav" onclick="showPage('ai')"><span class="nav-icon">🤖</span> AI Assistant <span class="nav-badge ai-badge" id="aiBadge">OFF</span></div>
+            <div class="nav-item ai-nav" onclick="showPage('ai-auto')"><span class="nav-icon">🚀</span> Auto Run</div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">Automation</div>
+            <div class="nav-item" onclick="showPage('pipelines')"><span class="nav-icon">🔄</span> Pipelines</div>
+            <div class="nav-item" onclick="showPage('transforms')"><span class="nav-icon">🔧</span> Transformations</div>
+            <div class="nav-item" onclick="showPage('quality')"><span class="nav-icon">✅</span> Data Quality</div>
+            <div class="nav-item" onclick="showPage('schedules')"><span class="nav-icon">⏰</span> Schedules</div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">Utilities</div>
+            <div class="nav-item" onclick="showPage('codegen')"><span class="nav-icon">💻</span> Code Generator</div>
+            <div class="nav-item" onclick="showPage('monitoring')"><span class="nav-icon">📡</span> Monitoring</div>
+        </div>
+        <div class="user-badge" id="userBadge" onclick="doLogout()">👤 <span id="userName">User</span> · Log out</div>
+    </div>
+    <div class="main">
+        <div id="page-dashboard" class="page">
+            <div class="page-header"><h2>Dashboard</h2><p>Overview of your data engineering automation</p></div>
+            <div class="stats-row" id="dashboardStats"></div>
+            <div id="aiDashStatus" style="margin-bottom:24px"></div>
+            <h3 style="margin-bottom:16px">Connected Tools</h3>
+            <div class="connected-grid" id="dashboardConnected"></div>
+        </div>
+        <div id="page-tools" class="page hidden">
+            <div class="page-header"><h2>All Tools</h2><p>Browse data tools and AI providers</p></div>
+            <div class="search-bar"><span class="search-icon">🔍</span><input type="text" id="toolSearch" placeholder="Search tools (Snowflake, OpenAI, Airflow...)" oninput="filterTools()"></div>
+            <div id="toolCatalog"></div>
+        </div>
+        <div id="page-connected" class="page hidden">
+            <div class="page-header"><h2>My Connected Tools</h2><p>Manage connected tools</p></div>
+            <div class="connected-grid" id="connectedToolsList"></div>
+        </div>
+        <div id="page-ai" class="page hidden">
+            <div class="page-header"><h2>🤖 AI Assistant</h2><p>AI-powered data engineering — analyze, generate, detect, build</p></div>
+            <div id="aiStatusPanel"></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:20px" id="aiCapabilities"></div>
+            <div id="aiWorkspace" style="margin-top:24px"></div>
+        </div>
+        <div id="page-ai-auto" class="page hidden">
+            <div class="page-header"><h2>🚀 AI Auto Run</h2><p>Plain English instructions — AI plans and executes end-to-end</p></div>
+            <div id="autoRunContent"></div>
+        </div>
+        <div id="page-pipelines" class="page hidden">
+            <div class="page-header"><div style="display:flex;justify-content:space-between;align-items:center"><div><h2>Pipelines</h2><p>Data pipelines</p></div><button class="btn btn-ai" onclick="aiPipelineBuilder()">🤖 AI Build Pipeline</button></div></div>
+            <div id="pipelinesList"></div>
+        </div>
+        <div id="page-transforms" class="page hidden">
+            <div class="page-header"><div style="display:flex;justify-content:space-between;align-items:center"><div><h2>Transformations</h2><p>AI-suggested transforms</p></div><button class="btn btn-ai" onclick="aiSuggestTransforms()">🤖 AI Suggest</button></div></div>
+            <div id="transformsList"></div>
+        </div>
+        <div id="page-quality" class="page hidden">
+            <div class="page-header"><div style="display:flex;justify-content:space-between;align-items:center"><div><h2>Data Quality</h2><p>AI anomaly detection</p></div><button class="btn btn-ai" onclick="aiDetectAnomalies()">🤖 Detect Anomalies</button></div></div>
+            <div id="qualityContent"></div>
+        </div>
+        <div id="page-schedules" class="page hidden">
+            <div class="page-header"><h2>Schedules</h2><p>Cron scheduling</p></div>
+            <div id="schedulesList"></div>
+        </div>
+        <div id="page-codegen" class="page hidden">
+            <div class="page-header"><div style="display:flex;justify-content:space-between;align-items:center"><div><h2>Code Generator</h2><p>AI code generation</p></div><button class="btn btn-ai" onclick="aiGenerateCode()">🤖 AI Generate</button></div></div>
+            <div id="codegenContent"></div>
+        </div>
+        <div id="page-monitoring" class="page hidden">
+            <div class="page-header"><h2>Monitoring</h2><p>Health and metrics</p></div>
+            <div id="monitoringContent"></div>
+        </div>
+    </div>
+</div>
+<div class="ai-panel collapsed" id="aiPanel">
+    <div class="ai-panel-header" onclick="toggleAiPanel()">
+        <span style="font-size:20px">🤖</span><h4>AI Assistant</h4>
+        <span class="ai-status off" id="aiPanelStatus">Not Connected</span>
+        <button class="ai-toggle-btn" id="aiToggleIcon">&#9650;</button>
+    </div>
+    <div class="ai-messages" id="aiMessages"><div class="ai-msg system">Connect an AI provider to enable AI</div></div>
+    <div class="ai-quick-actions">
+        <button class="ai-quick-btn" onclick="aiQuick('Analyze my database schemas')">📊 Schemas</button>
+        <button class="ai-quick-btn" onclick="aiQuick('Generate a SQL query')">📝 SQL</button>
+        <button class="ai-quick-btn" onclick="aiQuick('Suggest transformations')">🔧 Transforms</button>
+        <button class="ai-quick-btn" onclick="aiQuick('Check data quality')">✅ Quality</button>
+        <button class="ai-quick-btn" onclick="aiQuick('Build a pipeline')">🔄 Pipeline</button>
+        <button class="ai-quick-btn" onclick="aiQuick('Generate ETL code')">💻 Code</button>
+    </div>
+    <div class="ai-input-area">
+        <input type="text" id="aiChatInput" placeholder="Ask AI anything..." onkeydown="if(event.key==='Enter')sendAiChat()">
+        <button onclick="sendAiChat()" id="aiSendBtn">Send</button>
+    </div>
+</div>
+<div id="modalContainer"></div>
+<script>
+var API='/api/v1',toolCatalogData={},aiEnabled=false,authToken=null,currentUser=null;
+
+// ── Auth ────────────────────────────────────────────────
+function getAuthHeaders(){return authToken?{'Content-Type':'application/json','Authorization':'Bearer '+authToken}:{'Content-Type':'application/json'}}
+function showLogin(){document.getElementById('loginForm').classList.remove('hidden');document.getElementById('registerForm').classList.add('hidden');document.getElementById('authError').textContent=''}
+function showRegister(){document.getElementById('loginForm').classList.add('hidden');document.getElementById('registerForm').classList.remove('hidden');document.getElementById('authError').textContent=''}
+async function doLogin(){
+    var email=document.getElementById('loginEmail').value.trim();var pwd=document.getElementById('loginPassword').value;
+    if(!email||!pwd){document.getElementById('authError').textContent='Enter email and password';return}
+    var btn=document.getElementById('loginBtn');btn.disabled=true;btn.textContent='Logging in...';
+    try{var r=await fetch(API+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pwd})});
+    var d=await r.json();if(!r.ok){document.getElementById('authError').textContent=d.detail||'Login failed';btn.disabled=false;btn.textContent='Log In';return}
+    authToken=d.access_token;currentUser=d.user;localStorage.setItem('da_token',authToken);localStorage.setItem('da_user',JSON.stringify(currentUser));enterApp();
+    }catch(e){document.getElementById('authError').textContent='Connection error';btn.disabled=false;btn.textContent='Log In'}}
+async function doRegister(){
+    var user=document.getElementById('regUsername').value.trim();var email=document.getElementById('regEmail').value.trim();var pwd=document.getElementById('regPassword').value;
+    if(!user||!email||!pwd){document.getElementById('authError').textContent='Fill all fields';return}
+    if(pwd.length<8){document.getElementById('authError').textContent='Password must be at least 8 characters';return}
+    var btn=document.getElementById('regBtn');btn.disabled=true;btn.textContent='Creating...';
+    try{var r=await fetch(API+'/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user,email:email,password:pwd})});
+    var d=await r.json();if(!r.ok){document.getElementById('authError').textContent=d.detail||'Registration failed';btn.disabled=false;btn.textContent='Create Account';return}
+    authToken=d.access_token;currentUser=d.user;localStorage.setItem('da_token',authToken);localStorage.setItem('da_user',JSON.stringify(currentUser));enterApp();
+    }catch(e){document.getElementById('authError').textContent='Connection error';btn.disabled=false;btn.textContent='Create Account'}}
+function doLogout(){authToken=null;currentUser=null;localStorage.removeItem('da_token');localStorage.removeItem('da_user');document.getElementById('authScreen').style.display='flex';document.getElementById('mainApp').style.display='none'}
+function enterApp(){document.getElementById('authScreen').style.display='none';document.getElementById('mainApp').style.display='flex';document.getElementById('userName').textContent=currentUser?currentUser.username:'User';loadDashboard()}
+// Auto-login from stored token
+(function(){var t=localStorage.getItem('da_token');var u=localStorage.getItem('da_user');if(t&&u){authToken=t;try{currentUser=JSON.parse(u)}catch(e){}
+// Verify token still valid
+fetch(API+'/auth/me',{headers:{'Authorization':'Bearer '+t}}).then(function(r){if(r.ok)enterApp();else doLogout()}).catch(function(){doLogout()})}})();
+
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function timeAgo(iso){if(!iso)return'';var d=(Date.now()-new Date(iso).getTime())/1000;if(d<60)return'just now';if(d<3600)return Math.floor(d/60)+'m ago';if(d<86400)return Math.floor(d/3600)+'h ago';return Math.floor(d/86400)+'d ago'}
+function closeModal(){document.getElementById('modalContainer').innerHTML=''}
+function showPage(page){
+    document.querySelectorAll('.page').forEach(function(p){p.classList.add('hidden')});
+    document.getElementById('page-'+page).classList.remove('hidden');
+    document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active')});
+    if(event&&event.target){var nav=event.target.closest('.nav-item');if(nav)nav.classList.add('active')}
+    var L={dashboard:loadDashboard,tools:loadToolCatalog,connected:loadConnectedTools,ai:loadAIPage,'ai-auto':loadAutoRun,pipelines:loadPipelines,transforms:loadTransforms,quality:loadQuality,schedules:loadSchedules,codegen:loadCodegen,monitoring:loadMonitoring};
+    if(L[page])L[page]();
+}
+async function api(path,opts){opts=opts||{};var h=getAuthHeaders();var r=await fetch(API+path,{headers:h,method:opts.method||'GET',body:opts.body});if(r.status===401){doLogout();throw new Error('Session expired')}return r.json()}
+function toast(msg,type){type=type||'success';var el=document.createElement('div');el.className='toast '+type;el.textContent=msg;document.body.appendChild(el);setTimeout(function(){el.remove()},3500)}
+function formatAI(text){text=text.replace(/```(\w*)\n([\s\S]*?)```/g,function(m,l,c){return'<pre>'+esc(c)+'</pre>'});text=text.replace(/`([^`]+)`/g,function(m,c){return'<code>'+esc(c)+'</code>'});text=text.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');return text.replace(/\n/g,'<br>')}
+
+// AI Status
+async function checkAI(){
+    try{var s=await api('/ai/status');aiEnabled=s.ai_enabled;
+    document.getElementById('aiBadge').textContent=aiEnabled?'ON':'OFF';
+    document.getElementById('aiBadge').style.background=aiEnabled?'var(--green)':'';
+    var ps=document.getElementById('aiPanelStatus');
+    ps.textContent=aiEnabled?s.active_provider:'Not Connected';
+    ps.className='ai-status '+(aiEnabled?'on':'off');
+    if(aiEnabled){var m=document.getElementById('aiMessages').querySelector('.ai-msg.system');if(m)m.textContent='AI ready ('+s.active_provider+'). Ask me anything!'}}catch(e){}}
+function toggleAiPanel(){var p=document.getElementById('aiPanel');p.classList.toggle('collapsed');document.getElementById('aiToggleIcon').innerHTML=p.classList.contains('collapsed')?'&#9650;':'&#9660;'}
+function aiQuick(msg){document.getElementById('aiChatInput').value=msg;var p=document.getElementById('aiPanel');if(p.classList.contains('collapsed'))toggleAiPanel();sendAiChat()}
+async function sendAiChat(){
+    var input=document.getElementById('aiChatInput');var msg=input.value.trim();if(!msg)return;input.value='';
+    var msgs=document.getElementById('aiMessages');
+    msgs.innerHTML+='<div class="ai-msg user">'+esc(msg)+'</div>';
+    msgs.innerHTML+='<div class="ai-msg assistant" id="aiTyping"><span class="spinner"></span> Thinking...</div>';
+    msgs.scrollTop=msgs.scrollHeight;document.getElementById('aiSendBtn').disabled=true;
+    try{var r=await api('/ai/chat',{method:'POST',body:JSON.stringify({message:msg})});
+    var t=document.getElementById('aiTyping');if(t)t.remove();
+    msgs.innerHTML+='<div class="ai-msg assistant">'+formatAI(r.response||r.detail||JSON.stringify(r))+'</div>';
+    }catch(e){var t=document.getElementById('aiTyping');if(t)t.remove();msgs.innerHTML+='<div class="ai-msg assistant" style="color:var(--red)">Error: '+esc(e.message)+'</div>'}
+    msgs.scrollTop=msgs.scrollHeight;document.getElementById('aiSendBtn').disabled=false;
+}
+
+// Dashboard
+async function loadDashboard(){
+    var catalog=await api('/tools/catalog');var connected=await api('/tools/connected');
+    var aiSt;try{aiSt=await api('/ai/status')}catch(e){aiSt={ai_enabled:false}}
+    var health;try{health=await api('/monitoring/health')}catch(e){health={status:'unknown'}}
+    var total=Object.values(catalog).reduce(function(s,c){return s+c.tools.length},0);
+    document.getElementById('toolCount').textContent=total;document.getElementById('connectedCount').textContent=connected.length;
+    document.getElementById('dashboardStats').innerHTML=
+        '<div class="stat-card"><div class="stat-value" style="color:var(--primary)">'+total+'</div><div class="stat-label">Available Tools</div></div>'+
+        '<div class="stat-card"><div class="stat-value" style="color:var(--green)">'+connected.length+'</div><div class="stat-label">Connected</div></div>'+
+        '<div class="stat-card"><div class="stat-value" style="color:var(--purple)">'+(aiSt.ai_enabled?'ON':'OFF')+'</div><div class="stat-label">AI Engine</div></div>'+
+        '<div class="stat-card"><div class="stat-value" style="color:var(--blue)">'+Object.keys(catalog).length+'</div><div class="stat-label">Categories</div></div>';
+    if(!aiSt.ai_enabled){
+        document.getElementById('aiDashStatus').innerHTML='<div style="background:var(--purple-bg);border:1px solid rgba(168,85,247,0.3);border-radius:var(--radius);padding:20px;display:flex;align-items:center;gap:16px"><span style="font-size:40px">🤖</span><div style="flex:1"><h3 style="color:var(--purple);margin-bottom:4px">Enable AI Automation</h3><p style="font-size:13px;color:var(--text-dim)">Connect OpenAI, Claude, Gemini, or Ollama to unlock AI-powered schema analysis, SQL generation, anomaly detection, auto-pipeline builder, and more</p></div><button class="btn btn-ai" onclick="showPage(\'tools\')">Connect AI</button></div>';
+    }else{
+        document.getElementById('aiDashStatus').innerHTML='<div style="background:var(--green-bg);border:1px solid rgba(34,197,94,0.3);border-radius:var(--radius);padding:20px;display:flex;align-items:center;gap:16px"><span style="font-size:40px">🤖</span><div style="flex:1"><h3 style="color:var(--green);margin-bottom:4px">AI Active — '+aiSt.active_provider+'</h3><p style="font-size:13px;color:var(--text-dim)">AI is ready to automate your data engineering work</p></div><button class="btn btn-ai" onclick="showPage(\'ai\')">Open AI</button></div>';
+    }
+    if(connected.length===0){
+        document.getElementById('dashboardConnected').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-dim)"><div style="font-size:48px;margin-bottom:16px">🧰</div><h3>No tools connected</h3><p style="margin:8px 0 16px">Connect tools to start</p><button class="btn btn-primary" onclick="showPage(\'tools\')">Browse Tools</button></div>';
+    }else{
+        document.getElementById('dashboardConnected').innerHTML=connected.map(function(t){return'<div class="connected-card"><div class="connected-card-header"><span class="tool-icon">'+t.icon+'</span><h4>'+esc(t.tool_name)+'</h4><span class="connected-badge yes">Connected</span></div><div style="font-size:12px;color:var(--text-dim)">'+timeAgo(t.connected_at)+'</div><div class="actions-list">'+t.actions.slice(0,4).map(function(a){return'<button class="action-btn" onclick="openActionModal(\''+t.tool_id+'\',\''+esc(t.tool_name)+'\',\''+t.icon+'\','+JSON.stringify(JSON.stringify(t.actions))+')">'+a+'</button>'}).join('')+'</div></div>'}).join('');
+    }
+    checkAI();
+}
+
+// Catalog
+async function loadToolCatalog(){toolCatalogData=await api('/tools/catalog');renderCatalog(toolCatalogData)}
+function renderCatalog(catalog){
+    var html='';
+    if(catalog['ai_providers']){var c=catalog['ai_providers'];
+    html+='<div class="category-section"><div class="category-header"><span style="font-size:24px">'+c.icon+'</span><h3>'+c.name+' <span style="color:var(--purple);font-size:14px">— Connect to enable AI everywhere</span></h3><span class="cat-count">'+c.tools.length+'</span></div><div class="tools-grid">'+c.tools.map(function(t){return'<div class="tool-card ai-card '+(t.status&&t.status.is_connected?'connected':'')+'" onclick="openToolModal(\''+t.id+'\')"><div class="tool-status '+(t.status&&t.status.is_connected?'connected':'disconnected')+'"></div><div class="tool-card-top"><span class="tool-icon">'+t.icon+'</span><div class="tool-info"><h4>'+t.name+'</h4><div class="tool-category" style="color:var(--purple)">AI</div></div></div><div class="tool-desc">'+t.description+'</div><div class="tool-tags">'+t.tags.map(function(g){return'<span class="tool-tag" style="background:var(--purple-bg);color:var(--purple)">'+g+'</span>'}).join('')+'</div></div>'}).join('')+'</div></div>'}
+    for(var id in catalog){if(id==='ai_providers')continue;var c=catalog[id];
+    html+='<div class="category-section"><div class="category-header"><span style="font-size:24px">'+c.icon+'</span><h3>'+c.name+'</h3><span class="cat-count">'+c.tools.length+'</span></div><div class="tools-grid">'+c.tools.map(function(t){return'<div class="tool-card '+(t.status&&t.status.is_connected?'connected':'')+'" onclick="openToolModal(\''+t.id+'\')"><div class="tool-status '+(t.status&&t.status.is_connected?'connected':'disconnected')+'"></div><div class="tool-card-top"><span class="tool-icon">'+t.icon+'</span><div class="tool-info"><h4>'+t.name+'</h4><div class="tool-category">'+c.name+'</div></div></div><div class="tool-desc">'+t.description+'</div><div class="tool-tags">'+t.tags.map(function(g){return'<span class="tool-tag">'+g+'</span>'}).join('')+'</div></div>'}).join('')+'</div></div>'}
+    document.getElementById('toolCatalog').innerHTML=html;
+}
+function filterTools(){var q=document.getElementById('toolSearch').value.toLowerCase();if(!q){renderCatalog(toolCatalogData);return}var f={};for(var id in toolCatalogData){var c=toolCatalogData[id];var ts=c.tools.filter(function(t){return t.name.toLowerCase().indexOf(q)>=0||t.description.toLowerCase().indexOf(q)>=0||t.tags.some(function(g){return g.indexOf(q)>=0})});if(ts.length>0)f[id]=Object.assign({},c,{tools:ts})}renderCatalog(f)}
+
+// Tool Modal
+async function openToolModal(toolId){
+    var tool=await api('/tools/'+toolId);var isC=tool.status&&tool.status.is_connected;var isAI=['openai','anthropic','google_ai','ollama'].indexOf(toolId)>=0;
+    var fh=tool.credential_fields.map(function(f){var inp;if(f.field_type==='select'){inp='<select class="form-select" id="cred-'+f.name+'"><option value="">Select...</option>'+f.options.map(function(o){return'<option value="'+o+'">'+o+'</option>'}).join('')+'</select>'}else if(f.field_type==='textarea'){inp='<textarea class="form-textarea" id="cred-'+f.name+'" placeholder="'+(f.placeholder||'')+'"></textarea>'}else{inp='<input class="form-input" type="'+(f.field_type==='password'?'password':'text')+'" id="cred-'+f.name+'" placeholder="'+(f.placeholder||'')+'">'}return'<div class="form-group"><label class="form-label">'+f.label+(f.required?' <span class="required">*</span>':'')+'</label>'+inp+(f.help_text?'<div class="form-help">'+f.help_text+'</div>':'')+'</div>'}).join('');
+    document.getElementById('modalContainer').innerHTML='<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-header"><h3>'+tool.icon+' '+tool.name+(isAI?' <span style="font-size:12px;color:var(--purple);background:var(--purple-bg);padding:2px 8px;border-radius:8px">AI Provider</span>':'')+'</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><div class="modal-body"><p style="color:var(--text-dim);margin-bottom:6px;font-size:13px">'+tool.description+'</p>'+(isC?'<div class="connected-badge yes" style="margin-bottom:16px">Connected</div>':'')+(isAI&&!isC?'<div style="background:var(--purple-bg);border:1px solid rgba(168,85,247,0.2);border-radius:var(--radius-sm);padding:12px;margin:12px 0;font-size:12px;color:var(--purple)">🤖 Connecting enables AI automation across all pages</div>':'')+'<div style="margin-top:16px"><h4 style="margin-bottom:12px;font-size:14px">'+(isC?'Update':'Enter')+' Credentials</h4>'+fh+'</div></div><div class="modal-footer">'+(isC?'<button class="btn btn-danger" onclick="disconnectTool(\''+toolId+'\')">Disconnect</button>':'')+'<button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn '+(isAI?'btn-ai':'btn-primary')+'" id="connectBtn" onclick="connectTool(\''+toolId+'\','+JSON.stringify(JSON.stringify(tool.credential_fields))+')">'+(isC?'Update & Test':'Connect')+'</button></div></div></div>';
+}
+async function connectTool(toolId,fj){var fs=JSON.parse(fj);var cr={};fs.forEach(function(f){var el=document.getElementById('cred-'+f.name);if(el)cr[f.name]=el.value});var btn=document.getElementById('connectBtn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Connecting...';try{var r=await api('/tools/'+toolId+'/connect',{method:'POST',body:JSON.stringify({credentials:cr})});if(r.connected){toast('Connected to '+r.tool_name+'!');closeModal();checkAI();var pg=document.querySelector('.page:not(.hidden)');if(pg)showPage(pg.id.replace('page-',''))}else{toast('Failed: '+r.message,'error');btn.disabled=false;btn.textContent='Retry'}}catch(e){toast('Error: '+e.message,'error');btn.disabled=false;btn.textContent='Retry'}}
+async function disconnectTool(toolId){if(!confirm('Disconnect?'))return;await api('/tools/'+toolId+'/disconnect',{method:'DELETE'});toast('Disconnected');closeModal();checkAI();var pg=document.querySelector('.page:not(.hidden)');if(pg)showPage(pg.id.replace('page-',''))}
+
+// Connected Tools
+async function loadConnectedTools(){
+    var cn=await api('/tools/connected');document.getElementById('connectedCount').textContent=cn.length;var ct=document.getElementById('connectedToolsList');
+    if(cn.length===0){ct.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-dim)"><div style="font-size:48px;margin-bottom:16px">🔗</div><h3>No tools connected</h3><button class="btn btn-primary" style="margin-top:12px" onclick="showPage(\'tools\')">Browse</button></div>';return}
+    ct.innerHTML=cn.map(function(t){var isAI=['openai','anthropic','google_ai','ollama'].indexOf(t.tool_id)>=0;return'<div class="connected-card" style="'+(isAI?'border-color:rgba(168,85,247,0.3)':'')+'"><div class="connected-card-header"><span class="tool-icon">'+t.icon+'</span><div><h4>'+esc(t.tool_name)+'</h4><div style="font-size:11px;color:var(--text-dim)">'+t.category+(isAI?' — AI':'')+'</div></div><span class="connected-badge yes">Connected</span></div><div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn btn-ghost" style="font-size:12px;padding:6px 12px" onclick="testConn(\''+t.tool_id+'\',this)">🔄 Test</button><button class="btn btn-ghost" style="font-size:12px;padding:6px 12px" onclick="openToolModal(\''+t.tool_id+'\')">⚙️</button>'+(isAI?'<button class="btn btn-ghost" style="font-size:12px;padding:6px 12px;color:var(--purple)" onclick="showPage(\'ai\')">🤖 AI</button>':'')+'</div><div class="actions-list">'+t.actions.map(function(a){return'<button class="action-btn" onclick="openActionModal(\''+t.tool_id+'\',\''+esc(t.tool_name)+'\',\''+t.icon+'\','+JSON.stringify(JSON.stringify(t.actions))+')">'+a+'</button>'}).join('')+'</div></div>'}).join('');
+}
+async function testConn(id,btn){btn.textContent='⏳...';var r=await api('/tools/'+id+'/test',{method:'POST'});btn.textContent=r.success?'✅ OK':'❌ Fail';if(!r.success)toast(r.message,'error');setTimeout(function(){btn.textContent='🔄 Test'},3000)}
+
+// Action Modal
+function openActionModal(toolId,toolName,icon,actionsJson){
+    var actions=JSON.parse(actionsJson);
+    document.getElementById('modalContainer').innerHTML='<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-header"><h3>'+icon+' '+toolName+'</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><div class="modal-body"><div class="form-group"><label class="form-label">Action</label><select class="form-select" id="actionSelect">'+actions.map(function(a){return'<option value="'+a+'">'+a+'</option>'}).join('')+'</select></div><div class="form-group"><label class="form-label">Params (JSON)</label><textarea class="form-textarea" id="actionParams">{}</textarea></div><button class="ai-inline-btn" onclick="aiHelpAction(\''+toolId+'\')" style="margin-bottom:12px">🤖 AI Help</button><div id="actionResult"></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Close</button><button class="btn btn-primary" id="execBtn" onclick="execAction(\''+toolId+'\')">▶ Execute</button></div></div></div>';
+}
+async function execAction(toolId){var action=document.getElementById('actionSelect').value;var params={};try{params=JSON.parse(document.getElementById('actionParams').value||'{}')}catch(e){}var btn=document.getElementById('execBtn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span>';try{var r=await api('/tools/'+toolId+'/execute',{method:'POST',body:JSON.stringify({action:action,params:params})});var ok=r.success!==false;document.getElementById('actionResult').innerHTML='<div class="result-panel '+(ok?'success':'error')+'"><pre>'+esc(JSON.stringify(r,null,2))+'</pre></div>'}catch(e){document.getElementById('actionResult').innerHTML='<div class="result-panel error"><pre>'+esc(e.message)+'</pre></div>'}btn.disabled=false;btn.innerHTML='▶ Execute'}
+async function aiHelpAction(toolId){if(!aiEnabled){toast('Connect AI first','error');return}var action=document.getElementById('actionSelect').value;var desc=prompt('Describe what you want:');if(!desc)return;document.getElementById('actionResult').innerHTML='<div class="result-panel"><span class="spinner"></span> AI generating...</div>';var r=await api('/ai/chat',{method:'POST',body:JSON.stringify({message:'Generate JSON params for tool "'+toolId+'", action "'+action+'": '+desc+'. Return ONLY JSON.',context:{tool_id:toolId,action:action}})});if(r.parsed){document.getElementById('actionParams').value=JSON.stringify(r.parsed,null,2);document.getElementById('actionResult').innerHTML='<div class="result-panel success"><div style="color:var(--green);margin-bottom:4px">🤖 AI generated params</div><pre>'+esc(JSON.stringify(r.parsed,null,2))+'</pre></div>'}else{document.getElementById('actionResult').innerHTML='<div class="result-panel"><pre>'+esc(r.response)+'</pre></div>'}}
+
+// AI Page
+async function loadAIPage(){
+    var s;try{s=await api('/ai/status')}catch(e){s={ai_enabled:false}}
+    if(!s.ai_enabled){document.getElementById('aiStatusPanel').innerHTML='<div style="background:var(--purple-bg);border:1px solid rgba(168,85,247,0.3);border-radius:var(--radius);padding:24px;text-align:center"><div style="font-size:60px;margin-bottom:16px">🤖</div><h3 style="color:var(--purple);margin-bottom:8px">Connect an AI Provider</h3><p style="color:var(--text-dim);margin-bottom:16px">OpenAI, Claude, Gemini, or Ollama</p><button class="btn btn-ai" onclick="showPage(\'tools\')">Browse Providers</button></div>';document.getElementById('aiCapabilities').innerHTML='';document.getElementById('aiWorkspace').innerHTML='';return}
+    document.getElementById('aiStatusPanel').innerHTML='<div style="background:var(--green-bg);border:1px solid rgba(34,197,94,0.3);border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:12px"><span style="font-size:28px">🤖</span><strong style="color:var(--green)">AI Active</strong> — '+s.active_provider+'</div>';
+    var caps=[{i:'📊',t:'Analyze Schema',d:'Review and optimize database schemas',a:'analyze_schema'},{i:'📝',t:'Generate SQL',d:'English to SQL',a:'generate_sql'},{i:'🔧',t:'Suggest Transforms',d:'Optimal transformation pipeline',a:'suggest_transforms'},{i:'🔍',t:'Detect Anomalies',d:'Find data quality issues',a:'detect_anomalies'},{i:'🔄',t:'Build Pipeline',d:'Design complete ETL/ELT',a:'build_pipeline'},{i:'🐛',t:'Fix Errors',d:'Diagnose and fix errors',a:'fix_errors'},{i:'⚡',t:'Optimize Query',d:'SQL performance tuning',a:'optimize_query'},{i:'💻',t:'Generate Code',d:'Python, SQL, dbt, Airflow',a:'generate_code'},{i:'📈',t:'Explain Data',d:'Pattern analysis',a:'explain_data'}];
+    document.getElementById('aiCapabilities').innerHTML=caps.map(function(c){return'<div class="tool-card ai-card" onclick="openAITask(\''+c.a+'\')" style="cursor:pointer"><div class="tool-card-top"><span style="font-size:28px">'+c.i+'</span><div class="tool-info"><h4>'+c.t+'</h4></div></div><div class="tool-desc">'+c.d+'</div></div>'}).join('');
+    document.getElementById('aiWorkspace').innerHTML='<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px" id="aiTaskArea"><p style="color:var(--text-dim);text-align:center">Select a capability above</p></div>';
+}
+function openAITask(task){
+    var C={
+        analyze_schema:{t:'📊 Schema Analysis',f:'<div class="form-group"><label class="form-label">Database Tool</label><select class="form-select" id="aiToolId"></select></div><div class="form-group"><label class="form-label">Table (optional)</label><input class="form-input" id="aiTable" placeholder="Leave empty for all"></div>'},
+        generate_sql:{t:'📝 SQL Generator',f:'<div class="form-group"><label class="form-label">Describe the SQL you need</label><textarea class="form-textarea" id="aiDesc" placeholder="e.g. Top 10 customers by revenue last 30 days" style="min-height:100px"></textarea></div><div class="form-group"><label class="form-label">Database (optional)</label><select class="form-select" id="aiToolId"></select></div>'},
+        suggest_transforms:{t:'🔧 Transform Suggestions',f:'<div class="form-group"><label class="form-label">Source data</label><textarea class="form-textarea" id="aiSrcDesc" placeholder="Describe source"></textarea></div><div class="form-group"><label class="form-label">Desired output</label><textarea class="form-textarea" id="aiTgtDesc" placeholder="Describe target"></textarea></div>'},
+        detect_anomalies:{t:'🔍 Anomaly Detection',f:'<div class="form-group"><label class="form-label">Database Tool</label><select class="form-select" id="aiToolId"></select></div><div class="form-group"><label class="form-label">Table</label><input class="form-input" id="aiTable" placeholder="table_name"></div>'},
+        build_pipeline:{t:'🔄 Pipeline Builder',f:'<div class="form-group"><label class="form-label">Describe pipeline</label><textarea class="form-textarea" id="aiDesc" placeholder="e.g. Extract from PostgreSQL, transform, load to Snowflake" style="min-height:120px"></textarea></div>'},
+        fix_errors:{t:'🐛 Error Fixer',f:'<div class="form-group"><label class="form-label">Error message</label><textarea class="form-textarea" id="aiError" style="min-height:120px" placeholder="Paste error"></textarea></div><div class="form-group"><label class="form-label">Code (optional)</label><textarea class="form-textarea" id="aiCode" placeholder="Paste code"></textarea></div>'},
+        optimize_query:{t:'⚡ Query Optimizer',f:'<div class="form-group"><label class="form-label">SQL to optimize</label><textarea class="form-textarea" id="aiSQL" style="min-height:120px;font-family:Consolas,monospace" placeholder="Paste SQL"></textarea></div><div class="form-group"><label class="form-label">Database</label><select class="form-select" id="aiToolId"></select></div>'},
+        generate_code:{t:'💻 Code Generator',f:'<div class="form-group"><label class="form-label">Describe code needed</label><textarea class="form-textarea" id="aiDesc" style="min-height:120px" placeholder="e.g. Python ETL script from MySQL to S3"></textarea></div><div class="form-group"><label class="form-label">Language</label><select class="form-select" id="aiLang"><option>python</option><option>sql</option><option>dbt</option><option>airflow</option><option>spark</option></select></div>'},
+        explain_data:{t:'📈 Data Explainer',f:'<div class="form-group"><label class="form-label">Data/stats to explain</label><textarea class="form-textarea" id="aiDesc" style="min-height:150px" placeholder="Paste data or stats"></textarea></div>'}
+    };
+    var c=C[task];if(!c)return;
+    document.getElementById('aiTaskArea').innerHTML='<h3 style="margin-bottom:16px">'+c.t+'</h3>'+c.f+'<button class="btn btn-ai" id="aiRunBtn" onclick="runAITask(\''+task+'\')">🤖 Run AI</button><div id="aiTaskResult" style="margin-top:16px"></div>';
+    loadToolDropdowns();
+}
+async function loadToolDropdowns(){var cn=await api('/tools/connected');document.querySelectorAll('#aiToolId').forEach(function(sel){sel.innerHTML='<option value="">Select...</option>';cn.forEach(function(t){if(['openai','anthropic','google_ai','ollama'].indexOf(t.tool_id)<0)sel.innerHTML+='<option value="'+t.tool_id+'">'+t.icon+' '+t.tool_name+'</option>'})})}
+async function runAITask(task){
+    var B={
+        analyze_schema:function(){return{ep:'/ai/analyze-schema',b:{tool_id:gv('aiToolId'),table:gv('aiTable')}}},
+        generate_sql:function(){return{ep:'/ai/generate-sql',b:{description:gv('aiDesc'),tool_id:gv('aiToolId')}}},
+        suggest_transforms:function(){return{ep:'/ai/suggest-transforms',b:{source_description:gv('aiSrcDesc'),target_description:gv('aiTgtDesc')}}},
+        detect_anomalies:function(){return{ep:'/ai/detect-anomalies',b:{tool_id:gv('aiToolId'),table:gv('aiTable')}}},
+        build_pipeline:function(){return{ep:'/ai/build-pipeline',b:{description:gv('aiDesc')}}},
+        fix_errors:function(){return{ep:'/ai/fix-error',b:{error_message:gv('aiError'),code:gv('aiCode')}}},
+        optimize_query:function(){return{ep:'/ai/optimize-query',b:{sql:gv('aiSQL'),tool_id:gv('aiToolId')}}},
+        generate_code:function(){return{ep:'/ai/generate-code',b:{description:gv('aiDesc'),language:gv('aiLang')}}},
+        explain_data:function(){return{ep:'/ai/explain-data',b:{message:gv('aiDesc')}}}
+    };
+    function gv(id){var e=document.getElementById(id);return e?e.value:''}
+    var cfg=B[task];if(!cfg)return;var d=cfg();
+    var btn=document.getElementById('aiRunBtn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span> AI working...';
+    document.getElementById('aiTaskResult').innerHTML='<div class="result-panel" style="border-color:var(--purple)"><span class="spinner"></span> AI analyzing...</div>';
+    try{var r=await api(d.ep,{method:'POST',body:JSON.stringify(d.b)});
+    var h='<div class="result-panel success" style="border-color:var(--purple)"><div style="color:var(--purple);font-weight:600;margin-bottom:8px">🤖 AI Result ('+esc(r.provider||'')+')</div>';
+    if(r.parsed)h+='<pre>'+esc(JSON.stringify(r.parsed,null,2))+'</pre>';else h+='<div>'+formatAI(r.response||JSON.stringify(r))+'</div>';
+    document.getElementById('aiTaskResult').innerHTML=h+'</div>';
+    }catch(e){document.getElementById('aiTaskResult').innerHTML='<div class="result-panel error"><pre>'+esc(e.message)+'</pre></div>'}
+    btn.disabled=false;btn.innerHTML='🤖 Run AI';
+}
+
+// Auto Run
+async function loadAutoRun(){
+    var s;try{s=await api('/ai/status')}catch(e){s={ai_enabled:false}}
+    var el=document.getElementById('autoRunContent');
+    if(!s.ai_enabled){el.innerHTML='<div style="text-align:center;padding:40px;color:var(--text-dim)"><div style="font-size:60px;margin-bottom:16px">🚀</div><h3>Connect AI to use Auto Run</h3><button class="btn btn-ai" style="margin-top:12px" onclick="showPage(\'tools\')">Connect AI</button></div>';return}
+    el.innerHTML='<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px"><h3 style="margin-bottom:8px">🚀 Autonomous Pipeline</h3><p style="color:var(--text-dim);margin-bottom:16px;font-size:13px">Describe what you want. AI plans and executes using your connected tools.</p><div class="form-group"><label class="form-label">Instruction</label><textarea class="form-textarea" id="autoInstruction" style="min-height:120px" placeholder="e.g. Analyze all tables in my database, find quality issues, generate a summary report"></textarea></div><div style="display:flex;gap:12px;align-items:center;margin-bottom:16px"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px"><input type="checkbox" id="autoExec"> <strong>Auto-Execute</strong> <span style="color:var(--text-dim)">(actually run steps)</span></label></div><div style="display:flex;gap:12px"><button class="btn btn-ai" id="autoRunBtn" onclick="runAutoRun()">🚀 Run</button><button class="btn btn-ghost" onclick="runAutoRun(true)">📋 Plan Only</button></div><div id="autoRunResult" style="margin-top:20px"></div></div>'+
+    '<div style="margin-top:24px"><h4 style="margin-bottom:12px">Examples:</h4><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px">'+['Analyze all tables in my database and report quality issues','Generate Python ETL from PostgreSQL to CSV','Check for anomalies and suggest fixes','Create an Airflow DAG for daily MySQL to Snowflake sync','Profile my data and suggest optimizations'].map(function(ex){return'<div class="tool-card" style="padding:14px;cursor:pointer" onclick="document.getElementById(\'autoInstruction\').value=\''+ex+'\'"><div style="font-size:13px;color:var(--text-dim)">'+ex+'</div></div>'}).join('')+'</div></div>';
+}
+async function runAutoRun(planOnly){
+    var inst=document.getElementById('autoInstruction').value.trim();if(!inst){toast('Enter instruction','error');return}
+    var autoExec=planOnly?false:document.getElementById('autoExec').checked;
+    var btn=document.getElementById('autoRunBtn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Working...';
+    document.getElementById('autoRunResult').innerHTML='<div class="result-panel" style="border-color:var(--purple)"><span class="spinner"></span> AI '+(autoExec?'executing':'planning')+'...</div>';
+    try{var r=await api('/ai/auto-run',{method:'POST',body:JSON.stringify({instruction:inst,auto_execute:autoExec})});
+    var h='<div style="border:1px solid var(--purple);border-radius:var(--radius);overflow:hidden"><div style="background:var(--purple-bg);padding:16px;border-bottom:1px solid var(--border)"><strong style="color:var(--purple)">🤖 '+(r.mode==='executed'?'Executed':'Plan')+'</strong></div>';
+    if(r.plan&&r.plan.plan){h+='<div style="padding:16px">';r.plan.plan.forEach(function(step,i){var log=r.execution_log?r.execution_log[i]:null;var si=log?{success:'✅',failed:'❌',error:'❌',skipped:'⏭️'}[log.status]||'📋':'📋';h+='<div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;border-left:3px solid '+(log&&log.status==='success'?'var(--green)':log&&log.status==='error'?'var(--red)':'var(--border)')+'"><strong>'+si+' Step '+(step.step||i+1)+'</strong> <span style="color:var(--text-dim);font-size:12px">'+esc(step.tool_id||'')+'</span><div style="font-size:13px;margin-top:4px">'+esc(step.description||'')+'</div>'+(log&&log.result?'<details style="margin-top:6px"><summary style="font-size:12px;color:var(--text-dim);cursor:pointer">Result</summary><pre style="font-size:11px;margin-top:4px;background:var(--bg);padding:8px;border-radius:4px">'+esc(JSON.stringify(log.result,null,2))+'</pre></details>':'')+'</div>'});h+='</div>'}
+    if(r.summary)h+='<div style="padding:16px;border-top:1px solid var(--border);background:var(--surface2)"><strong>Summary:</strong><div style="margin-top:4px;font-size:13px">'+formatAI(r.summary)+'</div></div>';
+    if(r.ai_response&&!r.plan)h+='<div style="padding:16px"><pre>'+esc(r.ai_response)+'</pre></div>';
+    document.getElementById('autoRunResult').innerHTML=h+'</div>';
+    }catch(e){document.getElementById('autoRunResult').innerHTML='<div class="result-panel error"><pre>'+esc(e.message)+'</pre></div>'}
+    btn.disabled=false;btn.innerHTML='🚀 Run';
+}
+
+// Nav helpers
+function aiPipelineBuilder(){if(!aiEnabled){toast('Connect AI first','error');return}showPage('ai');setTimeout(function(){openAITask('build_pipeline')},100)}
+function aiSuggestTransforms(){if(!aiEnabled){toast('Connect AI first','error');return}showPage('ai');setTimeout(function(){openAITask('suggest_transforms')},100)}
+function aiDetectAnomalies(){if(!aiEnabled){toast('Connect AI first','error');return}showPage('ai');setTimeout(function(){openAITask('detect_anomalies')},100)}
+function aiGenerateCode(){if(!aiEnabled){toast('Connect AI first','error');return}showPage('ai');setTimeout(function(){openAITask('generate_code')},100)}
+
+// Other pages
+async function loadPipelines(){var d;try{d=await api('/pipelines/')}catch(e){d=[]}document.getElementById('pipelinesList').innerHTML=d.length===0?'<p style="color:var(--text-dim)">No pipelines. <button class="ai-inline-btn" onclick="aiPipelineBuilder()">🤖 AI Build</button></p>':d.map(function(p){return'<div class="connected-card" style="margin-bottom:12px"><h4>'+esc(p.name)+'</h4><div style="font-size:12px;color:var(--text-dim)">'+(p.description||'')+'</div></div>'}).join('')}
+async function loadTransforms(){var d;try{d=await api('/transformations/available')}catch(e){d={transformations:[]}}document.getElementById('transformsList').innerHTML='<div class="tools-grid">'+d.transformations.map(function(t){return'<div class="tool-card" style="cursor:default"><h4>'+t.name+'</h4><div class="tool-desc">'+(t.description||'')+'</div></div>'}).join('')+'</div>'}
+async function loadQuality(){document.getElementById('qualityContent').innerHTML='<div class="tools-grid"><div class="tool-card ai-card" onclick="aiDetectAnomalies()" style="cursor:pointer"><div class="tool-card-top"><span style="font-size:28px">🤖</span><h4>AI Anomaly Detection</h4></div><div class="tool-desc">AI scans databases for quality issues and outliers</div></div><div class="tool-card" style="cursor:default"><div class="tool-card-top"><span style="font-size:28px">✅</span><h4>Validation Rules</h4></div><div class="tool-desc">Null checks, range, regex, uniqueness</div></div><div class="tool-card" style="cursor:default"><div class="tool-card-top"><span style="font-size:28px">📊</span><h4>Data Profiling</h4></div><div class="tool-desc">Column statistics and distributions</div></div></div>'}
+async function loadSchedules(){var d;try{d=await api('/schedules/')}catch(e){d=[]}document.getElementById('schedulesList').innerHTML=d.length===0?'<p style="color:var(--text-dim)">No schedules.</p>':'<div class="result-panel"><pre>'+esc(JSON.stringify(d,null,2))+'</pre></div>'}
+async function loadCodegen(){var d;try{d=await api('/codegen/templates')}catch(e){d={templates:[]}}document.getElementById('codegenContent').innerHTML='<div style="margin-bottom:20px"><button class="ai-inline-btn" onclick="aiGenerateCode()">🤖 AI Generate Code</button></div><div class="tools-grid">'+d.templates.map(function(t){return'<div class="tool-card" onclick="genCode(\''+t.type+'\')"><h4>📝 '+t.type+'</h4><div class="tool-desc">'+(t.description||t.type)+'</div></div>'}).join('')+'</div><div id="generatedCode" style="margin-top:20px"></div>'}
+async function genCode(type){var r=await api('/codegen/generate',{method:'POST',body:JSON.stringify({template_type:type,params:{name:'example'},output_format:'python'})});document.getElementById('generatedCode').innerHTML='<div class="result-panel success"><pre>'+esc(r.code||JSON.stringify(r,null,2))+'</pre></div>'}
+async function loadMonitoring(){var h;try{h=await api('/monitoring/health')}catch(e){h={status:'unknown'}}var d;try{d=await api('/monitoring/dashboard')}catch(e){d={pipelines:{total:0,active:0}}}document.getElementById('monitoringContent').innerHTML='<div class="stats-row"><div class="stat-card"><div class="stat-value" style="color:'+(h.status==='healthy'?'var(--green)':'var(--yellow)')+'">●</div><div class="stat-label">'+h.status+'</div></div><div class="stat-card"><div class="stat-value">'+(d.pipelines?d.pipelines.total:0)+'</div><div class="stat-label">Pipelines</div></div></div><div class="result-panel"><pre>'+esc(JSON.stringify(h,null,2))+'</pre></div>'}
+
+// Init: only start if we're already logged in (auto-login handles it)
+// loadDashboard() is called from enterApp()
+</script>
+</body>
+</html>
